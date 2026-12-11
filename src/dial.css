@@ -1,0 +1,567 @@
+/* Replace only the native empty-state headline; the workspace row and composer stay native. */
+[data-conversation-content][data-content-phase="hero"]:has([data-bfw-dial]:not([data-fit-hidden]) [data-bfw-dial-art])
+[data-composer-seat] [class$="_headline"]:has(> [class$="_fishHitbox"] + [class$="_titleGroup"] > [class$="_previewBadge"]) {
+  display: none;
+}
+/* Workshop mechanical instrument, scoped to this independent mount. */
+@scope (.bfw-dial) {
+.deck-instrument {
+  grid-area: instrument;
+  position: relative;
+  width: min(42.8vw, 670px, calc((100dvh - var(--ws-topbar-height) - 172px) * 1.04));
+  min-width: 404px;
+  padding-block: clamp(28px, 2.6vw, 34px) 14px;
+  isolation: isolate;
+}
+.deck-assembly {
+  position: relative;
+  container-type: inline-size;
+  width: 96%;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  user-select: none;
+}
+.deck-ring-index {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: var(--deck-ring-pivot-x);
+  inset-block-end: calc(100% + 8px);
+  translate: -50% 0;
+  width: clamp(98px, 26cqi, 142px);
+  height: auto;
+  fill: none;
+  stroke: var(--deck-muted);
+  stroke-width: .8px;
+  pointer-events: none;
+}
+.deck-ring-index line { opacity: .67; vector-effect: non-scaling-stroke; }
+.deck-ring-index [data-major] { stroke: var(--deck-ink); opacity: .86; }
+.deck-ring-index[data-aligned="true"] [data-center] {
+  stroke: var(--accent);
+  stroke-width: 1.3px;
+  opacity: 1;
+}
+.deck-ring-artwork, .deck-ring-vector, .deck-ring-vector > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.deck-ring-artwork { overflow: clip; }
+.deck-ring-vector > svg { display: block; }
+.deck-ring-collar, .deck-ring-holo {
+  transform-origin: var(--deck-ring-pivot-x) var(--deck-ring-pivot-y);
+}
+.deck-ring-collar { touch-action: none; }
+.deck-ring-collar--mount { rotate: calc(-1 * var(--ring-angle, 0deg)); }
+.deck-ring-collar--face { rotate: var(--ring-angle, 0deg); }
+.deck-ring-grip { pointer-events: fill; cursor: grab; }
+.deck-assembly[data-dragging] :is(.deck-ring-grip, .deck-ring-entry) { cursor: grabbing; }
+.deck-ring-picture {
+  position: absolute;
+  top: calc(var(--deck-ring-pivot-y) - 30.72%);
+  left: calc(var(--deck-ring-pivot-x) - 30.72%);
+  width: 61.44%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  background: #171717;
+  filter: saturate(.85) contrast(.97);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.deck-ring-picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  pointer-events: none;
+}
+.deck-ring-picture-affordance,
+.deck-ring-picture-status:not(:empty) {
+  border-radius: 999px;
+  background: #171d20;
+  color: #f2f4ee;
+}
+.deck-ring-picture-affordance {
+  position: absolute;
+  bottom: 13%;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .deck-ring-picture:hover .deck-ring-picture-affordance { opacity: 1; }
+}
+.deck-ring-picture:focus-visible .deck-ring-picture-affordance { opacity: 1; }
+.command-deck .deck-ring-picture:focus-visible {
+  outline: 2px solid #f2f4ee;
+  outline-offset: -4px;
+}
+.deck-ring-picture-status:not(:empty) {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--deck-ring-pivot-y) + 18%);
+  left: var(--deck-ring-pivot-x);
+  translate: -50% 0;
+  width: max-content;
+  max-width: 66%;
+  padding: 6px 10px;
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+.deck-ring-scale [data-period], .deck-ring-holo {
+  animation: bfw-dial-ring-cycle var(--deck-ring-period) linear infinite var(--deck-ring-direction, normal) paused;
+}
+.deck-ring-scale [data-period] {
+  transform-box: view-box;
+  transform-origin: 274.45px 281.05px;
+}
+.deck-ring-scale [data-period="110"] { --deck-ring-period: 110s; }
+.deck-ring-scale [data-period="76"] { --deck-ring-period: 76s; --deck-ring-direction: reverse; }
+[data-theme="dark"] .deck-ring-scale { filter: brightness(1.65); }
+.deck-ring-holo--outer { --deck-ring-period: 43s; --deck-ring-direction: reverse; }
+.deck-ring-holo--middle { --deck-ring-period: 31s; }
+.deck-ring-holo--inner { --deck-ring-period: 22s; --deck-ring-direction: reverse; }
+.deck-assembly[data-running="true"] :is(.deck-ring-scale [data-period], .deck-ring-holo) {
+  animation-play-state: running;
+}
+@keyframes bfw-dial-ring-cycle { to { transform: rotate(1turn); } }
+
+.deck-ring-entries {
+  position: absolute;
+  z-index: 2;
+  left: var(--deck-ring-pivot-x);
+  top: var(--deck-ring-pivot-y);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  --orbit-radius: 43.4cqi;
+}
+.deck-ring-slot {
+  position: absolute;
+  inset: 0;
+  --bearing: calc(var(--corner) + var(--ring-angle, 0deg));
+  transform: rotate(var(--bearing)) translateX(var(--orbit-radius));
+}
+.deck-ring-entry {
+  --card-fill: #f0f1ea;
+  --card-hover: #fffef4;
+  --card-line: #c4ccc0;
+  --card-ink: #192321;
+  --card-muted: #4c5d56;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto auto min-content;
+  align-content: center;
+  gap: 4px;
+  width: clamp(68px, 22cqi, 138px);
+  height: clamp(49px, 14cqi, 86px);
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--card-ink);
+  isolation: isolate;
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--bearing)));
+  pointer-events: none;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+}
+.deck-ring-entry[data-entry="governance"] {
+  --card-fill: #202829;
+  --card-hover: #303c3a;
+  --card-line: #454e4a;
+  --card-ink: #f5f6ed;
+  --card-muted: #d0d9cf;
+}
+.deck-entry-surface {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(2px 6px 5px #19262342);
+}
+.deck-entry-surface path {
+  pointer-events: visiblePainted;
+  fill: var(--card-fill);
+  stroke: var(--card-line);
+  stroke-width: .9;
+  transition: fill 150ms, stroke 150ms;
+}
+.deck-ring-entry:hover .deck-entry-surface path { fill: var(--card-hover); }
+.deck-ring-entry:focus-visible { outline: none; }
+.deck-entry-tools, .deck-entry-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.deck-entry-icon, .deck-entry-etch {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.deck-entry-icon { width: 16px; height: 16px; }
+.deck-entry-etch { width: 19px; height: 9px; margin-inline-end: 3px; stroke-width: .85; color: var(--card-muted); }
+.deck-ring-entry[data-entry="governance"] .deck-entry-icon { color: #cced9f; }
+.deck-ring-entry[data-pulse] .deck-entry-icon { animation: bfw-dial-icon-pulse 600ms ease-in-out 2 alternate; }
+@keyframes bfw-dial-icon-pulse { to { opacity: .36; } }
+.deck-ring-entry strong { font-size: clamp(12px, 2.85cqi, 19px); line-height: 1.2; letter-spacing: -.025em; white-space: nowrap; }
+[lang|="en"] .deck-ring-entry strong { font-size: clamp(8.5px, 3cqi, 16px); letter-spacing: -.04em; }
+.deck-entry-foot {
+  padding-top: 3px; border-top: 1px solid var(--card-line);
+  color: var(--card-muted); font-size: clamp(8px, 1.72cqi, 11px);
+  font-weight: 570; line-height: 1.25; white-space: nowrap;
+}
+.deck-entry-foot > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.deck-entry-foot > svg { flex: none; }
+@container (max-width: 470px) {
+  .deck-ring-entry { padding: 6px 8px; grid-template-rows: auto auto; gap: 3px; }
+  .deck-ring-entry strong { font-size: clamp(10px, 3.75cqi, 15px); }
+  .deck-entry-foot { display: none; }
+  .deck-entry-icon { width: 13px; height: 13px; }
+  .deck-entry-etch { width: 13px; height: 7px; }
+}
+.deck-entry-register { display: none; }
+
+.deck-ring-entry:hover .deck-entry-surface path {
+  stroke: color-mix(in srgb, var(--card-line) 70%, var(--card-ink));
+}
+
+.deck-ring-entry:is([data-focused], [aria-expanded="true"]) .deck-entry-surface path {
+  fill: color-mix(in srgb, var(--card-fill) 93%, var(--deck-entry-signal));
+  stroke: color-mix(in srgb, var(--card-line) 82%, var(--card-ink));
+  stroke-width: .9;
+}
+
+.deck-ring-entry:is([data-focused], [aria-expanded="true"]) .deck-entry-etch-marks { display: none; }
+.deck-ring-entry:is([data-focused], [aria-expanded="true"]) .deck-entry-register { display: inline; }
+.deck-ring-entry:is([data-focused], [aria-expanded="true"]) .deck-entry-etch { margin-inline-end: 9px; translate: 0 4px; }
+.deck-entry-register path { opacity: .78; }
+.deck-entry-register circle {
+  stroke: var(--deck-entry-signal);
+  stroke-width: 1.15;
+}
+.deck-ring-entry[aria-expanded="true"] .deck-entry-register circle { fill: var(--deck-entry-signal); }
+
+.deck-ring-entries .deck-ring-entry:focus-visible .deck-entry-surface path {
+  stroke: var(--card-ink);
+  stroke-width: 1.75;
+  stroke-dasharray: 3 2;
+}
+
+@media (forced-colors: active) {
+  .deck-entry-register circle { stroke: Highlight; }
+  .deck-ring-entry[aria-expanded="true"] .deck-entry-register circle { fill: Highlight; }
+  .deck-ring-entries .deck-ring-entry:focus-visible .deck-entry-surface path { stroke: Highlight; }
+}
+.bfs-art-host.bfs-dial-art > [data-bfw-dial-art],
+.bfs-art-host.bfs-dial-art .command-deck,
+.bfs-art-host.bfs-dial-art .bf-instrument-stage {
+  height: auto;
+  min-height: 0;
+  min-inline-size: 0;
+  padding: 0;
+  background: transparent;
+}
+.bfs-art-host.bfs-dial-art > [data-bfw-dial-art] {
+  overflow: visible;
+}
+.bfs-art-host.bfs-dial-art .bf-instrument-stage {
+  position: static;
+  display: block;
+  width: 100%;
+  transform: none;
+}
+.bfs-art-host.bfs-dial-art .deck-instrument {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  padding-block: clamp(22px, 5.5cqi, 32px) 6px;
+  pointer-events: auto;
+}
+.bfs-art-host.bfs-dial-art .deck-assembly {
+  width: 96%;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+:scope:is([data-bfs-theme="dark"], [data-bfs-host-theme="dark"]) .command-deck[data-command-deck] {
+  --deck-entry-signal: #a9a9a9;
+}
+.bfs-dial-art .command-deck .deck-ring-scale { filter: none; }
+@container (min-width: 600px) {
+  .bfs-dial-art .command-deck .deck-ring-entry {
+    width: clamp(68px, 23cqi, 152px);
+    height: clamp(49px, 14.5cqi, 94px);
+  }
+}
+.bfs-dial-art .command-deck .deck-ring-entry .deck-entry-icon { color: var(--card-accent-ink, currentColor); }
+.bfs-dial-art .deck-ring-entry:is([data-focused], [aria-expanded="true"]):not(:hover) .deck-entry-surface path {
+  fill: var(--card-fill);
+}
+.bfs-dial-art .deck-entry-register { --deck-entry-signal: var(--card-signal-ink, currentColor); }
+:scope .bfs-dial-art .command-deck[data-command-deck] .deck-ring-entry {
+  --card-fill: #f0f1ea;
+  --card-hover: #fffef4;
+  --card-accent-ink: var(--dial-icon-on-light, #191919);
+  --card-signal-ink: var(--dial-signal-on-light, #505050);
+  --card-line: #bcbcbc;
+  --card-ink: #191919;
+  --card-muted: #505050;
+}
+
+:scope[data-bfs-host-theme="dark"] .command-deck[data-command-deck] .deck-ring-entry[data-entry-theme="inverse"],
+:scope[data-bfs-host-theme="light"] .command-deck[data-command-deck] .deck-ring-entry:not([data-entry-theme="inverse"]) {
+  --card-fill: #232527;
+  --card-hover: #36383b;
+  --card-accent-ink: var(--dial-icon-on-dark, #f5f5f5);
+  --card-signal-ink: var(--dial-signal-on-dark, #d0d0d0);
+  --card-line: var(--bfs-card-dark-line);
+  --card-ink: #f5f5f5;
+  --card-muted: #d0d0d0;
+}
+
+.bfs-dial-art .deck-ring-scale circle[cx="500"][cy="18"][r="5"] {
+  fill: var(--accent, #555550);
+  transform: translateY(13px);
+}
+
+.bfs-dial-core.deck-ring-picture {
+  /* Match the original core footprint so the picture reaches the collar. */
+  --bfs-core-size: 61.44%;
+  position: absolute;
+  top: calc(var(--deck-ring-pivot-y) - var(--bfs-core-size) / 2);
+  left: calc(var(--deck-ring-pivot-x) - var(--bfs-core-size) / 2);
+  width: var(--bfs-core-size);
+  height: var(--bfs-core-size);
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--bfi-line, #a4aaa5) 70%, transparent);
+  border-radius: 50%;
+  clip-path: circle(50%);
+  overflow: hidden;
+  isolation: isolate;
+  background: #171717;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, .35);
+  filter: none;
+}
+
+:scope[data-bfs-theme="dark"] .bfs-dial-core { --bfi-line: #5a5a5a; }
+
+.bfs-dial-core::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: var(--bfs-core-bleed) center / cover no-repeat;
+  filter: blur(6px);
+  pointer-events: none;
+}
+.bfs-dial-core > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* The conversation frame supplies the space in DSH. The offline stage supplies the same box. */
+:scope {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  padding: var(--dial-stage-top, 2px) 0 0;
+  pointer-events: none;
+  font: var(--dial-font, 14px)/1.5 var(--dsh-font-family-text, "Manrope", "Microsoft YaHei", "Segoe UI", sans-serif);
+}
+:scope[data-fit-hidden] { display: none; }
+:scope *, :scope *::before, :scope *::after { box-sizing: border-box; }
+:scope [hidden] { display: none !important; }
+.bfs-dial-art {
+  position: relative;
+  width: min(100%, var(--dial-instrument-size, 480px));
+  overflow: visible;
+  container: bf-main / inline-size;
+  --bfs-card-dark-line: #707276;
+  opacity: var(--dial-reveal, 1);
+  transition: opacity 60ms linear;
+}
+.command-deck[data-command-deck] {
+  --deck-ink: #101316;
+  --deck-muted: #4f5556;
+  --deck-entry-signal: var(--accent-on-light, #405720);
+  color: var(--deck-ink);
+}
+.command-deck[data-command-deck][data-theme="dark"] {
+  --deck-ink: #f2f2f2;
+  --deck-muted: #c2c2c2;
+}
+.deck-ring-entry { font: inherit; }
+.deck-ring-entry strong { font-weight: 700; }
+.deck-ring-entry:disabled { opacity: .55; cursor: not-allowed; }
+.deck-ring-entry:disabled .deck-entry-surface path { pointer-events: none; }
+.deck-ring-collar svg { touch-action: none; }
+.deck-readout-anchor {
+  position: absolute;
+  z-index: 3;
+  left: var(--deck-ring-pivot-x);
+  top: var(--deck-ring-pivot-y);
+  translate: -50% -50%;
+  inline-size: min(252px, max(68%, min(100%, 184px)));
+}
+.deck-readout {
+  --readout-control-size: clamp(30px, 8cqi, 33px);
+  position: relative;
+  filter: drop-shadow(4px 14px 12px #101b216b);
+  animation: bfw-deck-readout-unfold .23s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes bfw-deck-readout-unfold {
+  from { opacity: 0; transform: translateY(8px) scale(.95); }
+  to { opacity: 1; transform: none; }
+}
+.deck-readout-plate {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 5px;
+  align-content: center;
+  inline-size: 100%;
+  min-block-size: calc(2 * var(--readout-control-size) + 72px);
+  padding: 11px clamp(49px, 12cqi, 58px) 13px 12px;
+  border: 0;
+  background: transparent;
+  color: #111719;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.deck-readout-surface {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #f0f1ea;
+  stroke: #fffef4;
+  stroke-width: 1px;
+  pointer-events: none;
+}
+.deck-readout-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 650;
+}
+.deck-readout-code-copy { flex: 0 0 auto; white-space: nowrap; }
+.deck-readout-index { color: var(--dial-id-ink, #191919); }
+.deck-readout-barcode {
+  flex: 0 1 56px;
+  min-inline-size: 23px;
+  block-size: 8px;
+  color: #444849;
+  background-image: repeating-linear-gradient(90deg,currentColor 0 1.4px,transparent 1.4px 2.8px,currentColor 2.8px 3.6px,transparent 3.6px 6px);
+  opacity: .7;
+}
+.deck-readout-title {
+  font-size: clamp(20px, 5cqi, 25px);
+  line-height: 1.12;
+  font-weight: 760;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+:scope[lang|="en"] .deck-readout-title { font-size: clamp(16px, 4.35cqi, 22px); }
+.deck-readout-status { display: grid; min-inline-size: 0; }
+.deck-readout-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3ch;
+  column-gap: 5px;
+  align-items: baseline;
+  padding-block: 4px;
+  color: #111719;
+  font-size: clamp(10px, 2.4cqi, 12px);
+  line-height: 1.25;
+  font-weight: 650;
+}
+.deck-readout-label { overflow-wrap: anywhere; }
+.deck-readout-value { justify-self: end; font-variant-numeric: tabular-nums; }
+.deck-readout-row::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 1.5px;
+  background: #bfbfbf;
+}
+.deck-readout-row[data-active="true"] .deck-readout-value { color: #12623c; }
+.deck-readout-row[data-active="false"] .deck-readout-value { color: #a6212d; }
+.deck-readout-open, .deck-readout-close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: var(--readout-control-size);
+  aspect-ratio: 1;
+  border: 1px solid #a8a8a8;
+  border-radius: 8px;
+}
+.deck-readout-open {
+  inset-inline-end: 9px;
+  inset-block-end: 12px;
+  background: #171d20;
+  color: var(--dial-enter-ink, #ffffff);
+}
+.deck-readout-plate:hover .deck-readout-open { background: #354139; }
+.deck-readout-close {
+  inset-inline-end: 9px;
+  inset-block-end: calc(19px + var(--readout-control-size));
+  padding: 0;
+  background: #f0f1ea;
+  color: var(--dial-close-ink, #111719);
+  cursor: pointer;
+}
+.deck-readout-close:hover { background: #e2e2e2; }
+.deck-readout :focus-visible { outline: 2px solid #1b2421; outline-offset: 2px; }
+@container bf-main (max-width: 560px) {
+  .deck-ring-entry { width: clamp(66px, 24.5cqi, 90px); }
+}
+:scope[data-compact="true"] .deck-entry-foot { display: none; }
+:scope[data-compact="true"] .deck-ring-entry[data-entry="dial-settings"][aria-expanded="true"] {
+  min-inline-size: 76px;
+  min-block-size: 55px;
+  grid-template-rows: auto auto auto;
+  row-gap: 2px;
+}
+:scope[data-compact="true"] .deck-ring-entry[data-entry="dial-settings"][aria-expanded="true"] .deck-entry-foot {
+  display: block;
+  font-size: 7.5px;
+  padding-block-start: 2px;
+}
+:scope[data-compact="true"] .deck-ring-entry[data-entry="dial-settings"][aria-expanded="true"] .deck-entry-foot > span { display: block; }
+:scope[data-compact="true"] .deck-ring-entry[data-entry="dial-settings"][aria-expanded="true"] .deck-entry-foot > svg { display: none; }
+:scope[data-compact="true"] .deck-readout { --readout-control-size: 44px; }
+:scope[data-compact="true"] .deck-readout-plate { padding-inline-end: 59px; }
+@media (prefers-reduced-motion: reduce) {
+  .bfs-dial-art, .deck-entry-surface path { transition: none; }
+  .deck-readout { animation: none; }
+}
+}
