@@ -1,0 +1,4 @@
+# Keep bundled CSS, SVG and license text byte-identical across platforms.
+* text=auto eol=lf
+src/image-upload.ts -text
+src/media.js -text
